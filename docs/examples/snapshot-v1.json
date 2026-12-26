@@ -1,0 +1,25 @@
+{
+  "blob_bytes": 6,
+  "largest_blob_bytes": 6,
+  "limit_bytes_inclusive": 4,
+  "object_counts": {
+    "blob": 1,
+    "commit": 1,
+    "tag": 0,
+    "tree": 1
+  },
+  "object_format": "sha1",
+  "oversized_blobs": [
+    {
+      "bytes": 6,
+      "oid": "ce013625030ba8dba906f756967f9e9ca394464a"
+    }
+  ],
+  "refs": {
+    "refs/heads/extra": "0babf03593f26dd256002cf81af3d4ee4f28ad57",
+    "refs/heads/main": "0babf03593f26dd256002cf81af3d4ee4f28ad57"
+  },
+  "schema": 1,
+  "scope": "heads-tags",
+  "symbolic_head": "refs/heads/main"
+}
