@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import stat
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -133,7 +134,10 @@ class AuditTests(unittest.TestCase):
     def test_missing_blob_rejected(self):
         self.commit()
         oid = git(self.repo, "rev-parse", "HEAD:data.bin").decode()
-        (self.repo / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        loose_object = self.repo / ".git" / "objects" / oid[:2] / oid[2:]
+        # Git marks loose objects read-only; Windows requires a writable fixture before unlink.
+        loose_object.chmod(stat.S_IREAD | stat.S_IWRITE)
+        loose_object.unlink()
         with self.assertRaises(AuditError):
             self.audit()
 

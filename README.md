@@ -77,7 +77,7 @@ JSON goes to stdout; errors go to stderr. The comparison does not imply a size-p
 - Large repos can consume significant disk and time. The timeout is per Git command, not an overall deadline. Object metadata is spooled to temporary storage; the refs and flagged results are held in memory. No telemetry or automatic upload.
 - No secret scanning. For security-specific checks use dedicated scanners; don't mistake absence of oversized blobs for security compliance.
 - Git hosting policies may change. Consult your destination's current limits.
-- Initial local testing used Linux and Python 3.12. Cross-platform CI is configured, not yet executed.
+- Initial local testing used Linux and Python 3.12. See [GitHub Actions](https://github.com/Rk99599/RefLedger/actions) for current cross-platform CI results.
 
 ## Alternatives and related tools
 
