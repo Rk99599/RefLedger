@@ -27,14 +27,41 @@ for path in sorted((ROOT / "src").rglob("*.py")):
                 ):
                     errors.append(f"{path.name}:{node.lineno}: shell=True or dynamic shell")
 workflows = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
-if {p.name for p in workflows} != {"ci.yml", "release.yml"}:
-    errors.append("Expected CI and release workflows are missing or changed; review policy.")
+if {p.name for p in workflows} != {"ci.yml", "release.yml", "pypi.yml"}:
+    errors.append("Expected CI, release and manual PyPI workflows are missing or changed; review policy.")
 for path in workflows:
     workflow = path.read_text(encoding="utf-8")
     for use in re.findall(r"(?m)^\s*-?\s*uses:\s*([^\s#]+)", workflow):
         if not re.fullmatch(r"[\w.-]+/[\w.-]+@[a-f0-9]{40}", use):
             errors.append(f"{path.name}: unpinned action")
-    if "pull_request_target:" in workflow or re.search(r"(?m)^\s*\w+:\s*write\s*$", workflow):
+    # Only the separately isolated, manually dispatched PyPI job may request OIDC.
+    # This is a narrow text regression guard, not a general YAML security parser.
+    if path.name == "pypi.yml":
+        build, sep, publish = workflow.partition("\n  publish:\n")
+        expected_publish = (
+            "    if: github.event_name == 'workflow_dispatch' && "
+            "github.repository == 'Rk99599/RefLedger' && "
+            "github.ref == 'refs/heads/main' && inputs.publish == true\n"
+            "    needs: build\n"
+            "    runs-on: ubuntu-latest\n"
+            "    timeout-minutes: 10\n"
+            "    environment: pypi\n"
+            "    permissions:\n"
+            "      id-token: write\n"
+            "    steps:\n"
+            "      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2\n"
+            "        with:\n"
+            "          name: refledger-pypi-candidate\n"
+            "          path: dist\n"
+            "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        )
+        if (not sep or publish != expected_publish
+                or "on:\n  workflow_dispatch:" not in build
+                or re.search(r"(?m)^  (push|pull_request|pull_request_target|schedule|release|workflow_run):", build)
+                or re.search(r"(?m)^\s*[\w-]+:\s*write\s*$", build)
+                or "default: false" not in build):
+            errors.append("pypi.yml: publishing boundary changed; explicit security review required")
+    elif "pull_request_target:" in workflow or re.search(r"(?m)^\s*[\w-]+:\s*write\s*$", workflow):
         errors.append(f"{path.name}: unsafe trigger or write permission")
     if "persist-credentials: false" not in workflow:
         errors.append(f"{path.name}: checkout credentials not disabled")

@@ -207,6 +207,24 @@ class AuditTests(unittest.TestCase):
             after.write_text(json.dumps(self.audit()), encoding="utf-8")
             self.assertEqual(main(["compare", str(before), str(after)]), 1)
 
+    def test_cli_validate_valid_and_invalid(self):
+        self.commit()
+        path = self.base / "snapshot.json"
+        path.write_text(json.dumps(self.audit()), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["validate", str(path)]), 0)
+        self.assertEqual(json.loads(output.getvalue()), {"valid": True, "schema": 1})
+        # A valid snapshot with a policy violation is still structurally valid.
+        path.write_text(json.dumps(self.audit(limit=1)), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["validate", str(path)]), 0)
+        self.assertTrue(json.loads(output.getvalue())["valid"])
+        path.write_text('{"schema":1,"schema":1}', encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(main(["validate", str(path)]), 2)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("Duplicate", err.getvalue())
+
     def test_sha256(self):
         other = self.base / "sha256"
         other.mkdir()
