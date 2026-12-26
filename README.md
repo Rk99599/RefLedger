@@ -7,18 +7,35 @@ Moving a repository can silently omit a branch, change a tag or fail because a l
 1. Which unique reachable Git blobs meet or exceed a configurable size threshold?
 2. Do the selected branch and tag object IDs match before and after a migration?
 
-**Status:** v0.1.0, initial release candidate. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
+**Status:** [v0.1.0 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.0), seeking early testing and feedback. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
 
 ## Install
 
-Requires Python 3.10+ and Git 2.43+ on PATH (Git 2.56.1 used for local testing). From this source checkout:
+Requires Python 3.10+ and Git 2.43+ on PATH. The [v0.1.0 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.0) includes a universal Python wheel and a source archive.
+
+**Recommended: install the released wheel** in a virtual environment. Download [refledger-0.1.0-py3-none-any.whl](https://github.com/Rk99599/RefLedger/releases/download/v0.1.0/refledger-0.1.0-py3-none-any.whl) and [SHA256SUMS](https://github.com/Rk99599/RefLedger/releases/download/v0.1.0/SHA256SUMS) to the same directory. Verify the wheel before installing:
+
+```sh
+python -c "import hashlib; print(hashlib.sha256(open('refledger-0.1.0-py3-none-any.whl','rb').read()).hexdigest())"
+```
+
+Compare the output with the wheel entry in SHA256SUMS. If it differs, do not install. Checksums help detect corruption; they are not independent signatures.
+
+```sh
+python -m pip install --no-index --no-deps ./refledger-0.1.0-py3-none-any.whl
+refledger --version
+```
+
+Expected version: `0.1.0`. No PyPI publication is implied and no runtime dependencies are downloaded.
+
+**Alternatively, from a source checkout:**
 
 ```sh
 python -m pip install .
 refledger --version
 ```
 
-No third-party runtime Python dependencies. Package builds require setuptools and wheel. For an offline environment with those build tools already installed, use `python -m pip install --no-build-isolation --no-deps .`. No registry publication is implied.
+Package builds require setuptools and wheel. For an offline environment with those build tools already installed, use `python -m pip install --no-build-isolation --no-deps .`.
 
 ## Quick start
 
@@ -67,6 +84,50 @@ Reports missing refs, unexpected target refs, changed object IDs, whether symbol
 | 2 | Audit could not complete | Input/compatibility error |
 
 JSON goes to stdout; errors go to stderr. The comparison does not imply a size-policy pass; inspect both scans separately. Two empty ref maps can match; inspect the source refs to ensure the intended branches actually exist.
+
+## Try it with synthetic data
+
+This POSIX-shell example (Linux, macOS or Git Bash) creates disposable test repositories in a new temporary directory. It does not need access to any private or corporate repository. Run the commands in order with RefLedger installed.
+
+```sh
+demo=$(mktemp -d)
+cd "$demo"
+git init -b main source
+git -C source config user.name "RefLedger Demo"
+git -C source config user.email "demo@example.invalid"
+printf 'hello\n' > source/example.txt
+git -C source add example.txt
+git -C source commit -m "Synthetic example"
+git -C source branch extra
+git clone --mirror source target.git
+refledger scan source > source.json
+refledger scan target.git > target.json
+refledger compare source.json target.json --check-head
+```
+
+Expected: exit 0, `"matched": true`, two source and two target refs.
+
+Now deliberately delete a branch **only from the disposable target** and rescan:
+
+```sh
+git -C target.git update-ref -d refs/heads/extra
+refledger scan target.git > target.json
+refledger compare source.json target.json --check-head
+```
+
+Expected: exit 1, `"matched": false`, with `refs/heads/extra` in `missing_refs`. Even when aggregate object counts match, the missing branch is detected.
+
+Finally, lower the size threshold to demonstrate a policy violation without creating a large file:
+
+```sh
+refledger scan source --limit-bytes 4
+```
+
+Expected: exit 1 and one flagged six-byte blob. Run this command separately from the comparison; it uses a different size policy. All demo data stays in the temporary directory.
+
+## Feedback and contributions
+
+Early testers are welcome: try the synthetic example, then use authorized local repositories if appropriate. Report reproducible problems or missing use cases via [GitHub Issues](https://github.com/Rk99599/RefLedger/issues). Include the RefLedger version, Git version, OS and a minimal synthetic reproduction. Do not attach real repository snapshots, confidential ref names, hashes, credentials or customer data. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
 
 ## Limitations and safety
 
