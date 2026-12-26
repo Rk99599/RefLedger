@@ -23,6 +23,8 @@ def parser():
     diff.add_argument("target", type=Path)
     diff.add_argument("--check-head", action="store_true", help="Also require symbolic HEAD equality")
     diff.add_argument("--allow-extra", action="store_true", help="Permit additional target refs")
+    check = subs.add_parser("validate", help="Validate a saved scan snapshot without a repository")
+    check.add_argument("snapshot", type=Path)
     return root
 
 
@@ -32,10 +34,14 @@ def main(argv=None):
         if args.command == "scan":
             report = capture(args.repository, scope=args.scope, limit=args.limit_bytes, timeout=args.timeout)
             failed = bool(report["oversized_blobs"])
-        else:
+        elif args.command == "compare":
             report = compare(read_snapshot(args.source), read_snapshot(args.target),
                              check_head=args.check_head, allow_extra=args.allow_extra)
             failed = not report["matched"]
+        else:
+            snapshot = read_snapshot(args.snapshot)
+            report = {"valid": True, "schema": snapshot["schema"]}
+            failed = False
         print(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True))
         return int(failed)
     except (AuditError, OSError, UnicodeError) as exc:

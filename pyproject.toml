@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "refledger"
-version = "0.1.1"
+version = "0.1.2rc1"
 description = "Read-only Git history preflight and ref-by-ref migration verification"
 readme = "README.md"
 requires-python = ">=3.10"

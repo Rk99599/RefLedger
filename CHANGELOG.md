@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2rc1 (in development)
+
+- Add a standalone snapshot validation command for audit pipelines without access to Git repositories.
+- Prepare a manually dispatched tokenless PyPI publisher with separated build and publishing jobs; no automatic upload.
+
 ## 0.1.1 (prerelease) — 2026-12-26
 
 - Update the pinned GitHub Actions to Node.js 24 versions, test release builds on relevant pull requests in an isolated environment, and add package project links.

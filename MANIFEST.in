@@ -3,5 +3,5 @@ recursive-include tests *.py
 recursive-include tools *.py
 recursive-include .github *.yml
 include .gitignore
-recursive-include docs *.json
+recursive-include docs *.json *.md
 recursive-include src/refledger/schemas *.json

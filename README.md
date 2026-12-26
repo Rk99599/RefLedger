@@ -79,6 +79,16 @@ The [v1 scan snapshot JSON Schema](src/refledger/schemas/snapshot-v1.schema.json
 
 The schema describes fields, types, scope-specific ref prefixes, and object ID length/format. RefLedger's snapshot reader remains authoritative for cross-field totals, inclusive size thresholds, unique OIDs, duplicate JSON keys, and strict integer representation (JSON Schema may accept numbers like 1.0). Schema validation alone does not establish authenticity or repository integrity. The schema describes **scan** snapshots, not compare reports.
 
+### Validate a saved snapshot (development version 0.1.2rc1)
+
+A separate validation command can check saved JSON in a downstream audit pipeline without accessing any repository:
+
+```sh
+refledger validate source.json
+```
+
+Exit 0 returns a small JSON confirmation (`{"schema": 1, "valid": true}`); exit 2 indicates an invalid, unreadable, or unsupported snapshot and emits a diagnostic to stderr. Validation checks the existing snapshot reader's structural and semantic constraints, not provenance, cryptographic integrity, policy compliance, or migration success. A snapshot containing oversized blobs can still be valid. This command is available in the 0.1.2rc1 development version, not in v0.1.1.
+
 ### Compare output
 
 Reports missing refs, unexpected target refs, changed object IDs, whether symbolic HEAD matches and whether aggregate metadata matches. Exact ref identifiers are required even for annotated tags. By default extra target refs fail verification; `--allow-extra` makes this permissive. The same object format, scope and size policy are required. Symbolic HEAD is checked only with `--check-head`; detached HEAD commits themselves are not compared.
@@ -131,6 +141,8 @@ refledger scan source --limit-bytes 4
 
 Expected: exit 1 and one flagged six-byte blob. Run this command separately from the comparison; it uses a different size policy. All demo data stays in the temporary directory.
 
+For an additional end-to-end example of a removed historical blob and a missing target ref, see the [migration demo](docs/MIGRATION-DEMO.md) (development candidate 0.1.2rc1).
+
 ## Feedback and contributions
 
 Early testers are welcome: try the synthetic example, then use authorized local repositories if appropriate. Report reproducible problems or missing use cases via [GitHub Issues](https://github.com/Rk99599/RefLedger/issues). Include the RefLedger version, Git version, OS and a minimal synthetic reproduction. Do not attach real repository snapshots, confidential ref names, hashes, credentials or customer data. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
@@ -165,5 +177,7 @@ python -m compileall -q src tests tools
 ```
 
 All test repositories are synthetic and created in temporary directories. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), and [CHANGELOG](CHANGELOG.md).
+
+Maintainers: see [registry publication instructions](docs/PUBLISHING.md) for the manual publishing workflow.
 
 MIT licensed.
