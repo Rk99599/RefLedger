@@ -2,6 +2,8 @@
 
 ## 0.1.1 (unreleased)
 
+- Update the pinned GitHub Actions to Node.js 24 versions, test release builds on relevant pull requests in an isolated environment, and add package project links.
+
 - Publish a packaged JSON Schema for v1 scan snapshots, synthetic examples and interoperability tests. No runtime dependency changes.
 
 ## 0.1.0 (prerelease)

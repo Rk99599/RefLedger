@@ -11,12 +11,19 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
+keywords = ["git", "migration", "audit", "repository", "cli"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Version Control :: Git",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Rk99599/RefLedger"
+Repository = "https://github.com/Rk99599/RefLedger"
+Issues = "https://github.com/Rk99599/RefLedger/issues"
+Changelog = "https://github.com/Rk99599/RefLedger/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["jsonschema==4.26.0"]
