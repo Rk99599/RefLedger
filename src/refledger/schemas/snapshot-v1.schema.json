@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RefLedger v1 scan snapshot",
+  "description": "Structural schema for scan output. Semantic relationships and duplicate JSON keys require RefLedger validation.",
+  "type": "object",
+  "required": [
+    "schema",
+    "object_format",
+    "scope",
+    "limit_bytes_inclusive",
+    "symbolic_head",
+    "refs",
+    "object_counts",
+    "blob_bytes",
+    "largest_blob_bytes",
+    "oversized_blobs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1,
+      "description": "Scan snapshot format version."
+    },
+    "object_format": {
+      "enum": [
+        "sha1",
+        "sha256"
+      ],
+      "description": "Git object ID format."
+    },
+    "scope": {
+      "enum": [
+        "heads",
+        "heads-tags"
+      ],
+      "description": "Local branch refs only, or local branches and tags."
+    },
+    "limit_bytes_inclusive": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Blob sizes at or above this threshold are flagged."
+    },
+    "symbolic_head": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Symbolic HEAD ref name, or null for detached HEAD."
+    },
+    "refs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^refs/(heads|tags)/"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/oid"
+      },
+      "description": "Selected local ref names mapped to exact object IDs."
+    },
+    "object_counts": {
+      "type": "object",
+      "required": [
+        "blob",
+        "commit",
+        "tag",
+        "tree"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blob": {
+          "$ref": "#/$defs/uint"
+        },
+        "commit": {
+          "$ref": "#/$defs/uint"
+        },
+        "tag": {
+          "$ref": "#/$defs/uint"
+        },
+        "tree": {
+          "$ref": "#/$defs/uint"
+        }
+      },
+      "description": "Counts of unique reachable objects by type."
+    },
+    "blob_bytes": {
+      "$ref": "#/$defs/uint",
+      "description": "Sum of unique reachable blob sizes in bytes."
+    },
+    "largest_blob_bytes": {
+      "$ref": "#/$defs/uint",
+      "description": "Largest reachable blob size, or zero when none."
+    },
+    "oversized_blobs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "oid",
+          "bytes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "oid": {
+            "$ref": "#/$defs/oid"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "description": "Unique flagged blob object IDs and byte sizes."
+    }
+  },
+  "$defs": {
+    "uint": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha1": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "oid": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha1"
+        },
+        {
+          "$ref": "#/$defs/sha256"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "object_format": {
+            "const": "sha1"
+          }
+        },
+        "required": [
+          "object_format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "refs": {
+            "additionalProperties": {
+              "$ref": "#/$defs/sha1"
+            }
+          },
+          "oversized_blobs": {
+            "items": {
+              "properties": {
+                "oid": {
+                  "$ref": "#/$defs/sha1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "object_format": {
+            "const": "sha256"
+          }
+        },
+        "required": [
+          "object_format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "refs": {
+            "additionalProperties": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "oversized_blobs": {
+            "items": {
+              "properties": {
+                "oid": {
+                  "$ref": "#/$defs/sha256"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "heads"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "refs": {
+            "propertyNames": {
+              "pattern": "^refs/heads/"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

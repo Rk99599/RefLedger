@@ -73,6 +73,12 @@ git log --all --find-object=0123456789012345678901234567890123456789 --oneline
 
 This command may reveal paths or commit messages, and searches all local refs rather than just the chosen scope.
 
+### Snapshot schema for integrations
+
+The [v1 scan snapshot JSON Schema](src/refledger/schemas/snapshot-v1.schema.json) uses JSON Schema Draft 2020-12. Starting with version 0.1.1 (in development), it is included in the installed package at `refledger/schemas/snapshot-v1.schema.json` and can be loaded locally without network access. See a [valid synthetic example](docs/examples/snapshot-v1.json) and an [invalid example](docs/examples/snapshot-v1-invalid.json). These examples contain no real repository data.
+
+The schema describes fields, types, scope-specific ref prefixes, and object ID length/format. RefLedger's snapshot reader remains authoritative for cross-field totals, inclusive size thresholds, unique OIDs, duplicate JSON keys, and strict integer representation (JSON Schema may accept numbers like 1.0). Schema validation alone does not establish authenticity or repository integrity. The schema describes **scan** snapshots, not compare reports.
+
 ### Compare output
 
 Reports missing refs, unexpected target refs, changed object IDs, whether symbolic HEAD matches and whether aggregate metadata matches. Exact ref identifiers are required even for annotated tags. By default extra target refs fail verification; `--allow-extra` makes this permissive. The same object format, scope and size policy are required. Symbolic HEAD is checked only with `--check-head`; detached HEAD commits themselves are not compared.
@@ -152,7 +158,7 @@ RefLedger complements these with portable local snapshots, explicit history-size
 ## Develop
 
 ```sh
-python -m pip install -e .
+python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
 python tools/security_check.py
 python -m compileall -q src tests tools
