@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible failure with synthetic or public fixtures
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide commands using a synthetic repository. Remove private names and secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: RefLedger, Git, Python and operating system versions
+    validations:
+      required: true
