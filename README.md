@@ -7,26 +7,26 @@ Moving a repository can silently omit a branch, change a tag or fail because a l
 1. Which unique reachable Git blobs meet or exceed a configurable size threshold?
 2. Do the selected branch and tag object IDs match before and after a migration?
 
-**Status:** [v0.1.0 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.0), seeking early testing and feedback. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
+**Status:** [v0.1.1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.1), seeking early testing and feedback. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
 
 ## Install
 
-Requires Python 3.10+ and Git 2.43+ on PATH. The [v0.1.0 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.0) includes a universal Python wheel and a source archive.
+Requires Python 3.10+ and Git 2.43+ on PATH. The [v0.1.1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.1) includes a universal Python wheel and a source archive.
 
-**Recommended: install the released wheel** in a virtual environment. Download [refledger-0.1.0-py3-none-any.whl](https://github.com/Rk99599/RefLedger/releases/download/v0.1.0/refledger-0.1.0-py3-none-any.whl) and [SHA256SUMS](https://github.com/Rk99599/RefLedger/releases/download/v0.1.0/SHA256SUMS) to the same directory. Verify the wheel before installing:
+**Recommended: install the released wheel** in a virtual environment. Download [refledger-0.1.1-py3-none-any.whl](https://github.com/Rk99599/RefLedger/releases/download/v0.1.1/refledger-0.1.1-py3-none-any.whl) and [SHA256SUMS](https://github.com/Rk99599/RefLedger/releases/download/v0.1.1/SHA256SUMS) to the same directory. Verify the wheel before installing:
 
 ```sh
-python -c "import hashlib; print(hashlib.sha256(open('refledger-0.1.0-py3-none-any.whl','rb').read()).hexdigest())"
+python -c "import hashlib; print(hashlib.sha256(open('refledger-0.1.1-py3-none-any.whl','rb').read()).hexdigest())"
 ```
 
 Compare the output with the wheel entry in SHA256SUMS. If it differs, do not install. Checksums help detect corruption; they are not independent signatures.
 
 ```sh
-python -m pip install --no-index --no-deps ./refledger-0.1.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./refledger-0.1.1-py3-none-any.whl
 refledger --version
 ```
 
-Expected version: `0.1.0`. No PyPI publication is implied and no runtime dependencies are downloaded.
+Expected version: `0.1.1`. No PyPI publication is implied and no runtime dependencies are downloaded.
 
 **Alternatively, from a source checkout:**
 
@@ -75,7 +75,7 @@ This command may reveal paths or commit messages, and searches all local refs ra
 
 ### Snapshot schema for integrations
 
-The [v1 scan snapshot JSON Schema](src/refledger/schemas/snapshot-v1.schema.json) uses JSON Schema Draft 2020-12. Starting with version 0.1.1 (in development), it is included in the installed package at `refledger/schemas/snapshot-v1.schema.json` and can be loaded locally without network access. See a [valid synthetic example](docs/examples/snapshot-v1.json) and an [invalid example](docs/examples/snapshot-v1-invalid.json). These examples contain no real repository data.
+The [v1 scan snapshot JSON Schema](src/refledger/schemas/snapshot-v1.schema.json) uses JSON Schema Draft 2020-12. Starting with version 0.1.1, it is included in the installed package at `refledger/schemas/snapshot-v1.schema.json` and can be loaded locally without network access. See a [valid synthetic example](docs/examples/snapshot-v1.json) and an [invalid example](docs/examples/snapshot-v1-invalid.json). These examples contain no real repository data.
 
 The schema describes fields, types, scope-specific ref prefixes, and object ID length/format. RefLedger's snapshot reader remains authoritative for cross-field totals, inclusive size thresholds, unique OIDs, duplicate JSON keys, and strict integer representation (JSON Schema may accept numbers like 1.0). Schema validation alone does not establish authenticity or repository integrity. The schema describes **scan** snapshots, not compare reports.
 

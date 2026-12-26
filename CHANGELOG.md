@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (prerelease) — 2026-12-26
 
 - Update the pinned GitHub Actions to Node.js 24 versions, test release builds on relevant pull requests in an isolated environment, and add package project links.
 
