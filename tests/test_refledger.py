@@ -58,6 +58,23 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(self.audit(limit=129)["oversized_blobs"], [])
         self.assertEqual(result["blob_bytes"], 128)
 
+    def test_impossible_blob_totals_rejected(self):
+        self.commit(content=b"A" * 6)
+        self.commit(name="small.bin", content=b"abc")
+        self.commit(name="empty.bin", content=b"")
+        for limit, impossible_total in ((7, 19), (4, 13), (1, 10)):
+            with self.subTest(limit=limit):
+                snapshot = self.audit(limit=limit)
+                self.assertEqual(validate(snapshot), snapshot)
+                bad = dict(snapshot, blob_bytes=impossible_total)
+                with self.assertRaises(AuditError):
+                    validate(bad)
+                path = self.base / "impossible.json"
+                path.write_text(json.dumps(bad), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["validate", str(path)]), 2)
+                self.assertEqual(out.getvalue(), "")
+
     def test_deduplicate_blob_across_refs(self):
         self.commit(content=b"A" * 16)
         git(self.repo, "branch", "other")
