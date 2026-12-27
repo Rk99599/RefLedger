@@ -188,7 +188,13 @@ def validate(data: object) -> dict:
         require(valid_oid(item["oid"], fmt) and nonnegative(item["bytes"]) and limit <= item["bytes"] <= d["largest_blob_bytes"])
         require(item["oid"] not in seen)
         seen.add(item["oid"])
-    require(len(seen) <= counts["blob"] and sum(i["bytes"] for i in oversized) <= d["blob_bytes"])
+    flagged_bytes = sum(i["bytes"] for i in oversized)
+    require(len(seen) <= counts["blob"] and flagged_bytes <= d["blob_bytes"])
+    # Every unflagged blob is smaller than the inclusive limit and no
+    # larger than the recorded maximum. Zero-length blobs are valid.
+    remaining_count = counts["blob"] - len(seen)
+    remaining_bytes = d["blob_bytes"] - flagged_bytes
+    require(remaining_bytes <= remaining_count * min(limit - 1, d["largest_blob_bytes"]))
     require(bool(oversized) == (d["largest_blob_bytes"] >= limit))
     if oversized:
         require(max(i["bytes"] for i in oversized) == d["largest_blob_bytes"])

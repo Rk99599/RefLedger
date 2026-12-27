@@ -2,6 +2,7 @@
 
 ## 0.1.2rc1 (in development)
 
+- Reject impossible aggregate blob byte totals, including omitted oversized blob evidence.
 - Add a standalone snapshot validation command for audit pipelines without access to Git repositories.
 - Prepare a manually dispatched tokenless PyPI publisher with separated build and publishing jobs; no automatic upload.
 
