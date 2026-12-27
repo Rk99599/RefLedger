@@ -7,26 +7,35 @@ Moving a repository can silently omit a branch, change a tag or fail because a l
 1. Which unique reachable Git blobs meet or exceed a configurable size threshold?
 2. Do the selected branch and tag object IDs match before and after a migration?
 
-**Status:** [v0.1.1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.1), seeking early testing and feedback. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
+**Status:** [v0.1.2rc1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.2rc1), seeking early testing and feedback. It is intentionally a narrow audit tool, not a migration engine or independent cryptographic attestation.
 
 ## Install
 
-Requires Python 3.10+ and Git 2.43+ on PATH. The [v0.1.1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.1) includes a universal Python wheel and a source archive.
+Requires Python 3.10+ and Git 2.43+ on PATH. The [v0.1.2rc1 prerelease](https://github.com/Rk99599/RefLedger/releases/tag/v0.1.2rc1) includes a universal Python wheel and a source archive.
 
-**Recommended: install the released wheel** in a virtual environment. Download [refledger-0.1.1-py3-none-any.whl](https://github.com/Rk99599/RefLedger/releases/download/v0.1.1/refledger-0.1.1-py3-none-any.whl) and [SHA256SUMS](https://github.com/Rk99599/RefLedger/releases/download/v0.1.1/SHA256SUMS) to the same directory. Verify the wheel before installing:
+**Install from PyPI** in a virtual environment:
 
 ```sh
-python -c "import hashlib; print(hashlib.sha256(open('refledger-0.1.1-py3-none-any.whl','rb').read()).hexdigest())"
+python -m pip install refledger==0.1.2rc1
+refledger --version
+```
+
+The [PyPI release](https://pypi.org/project/refledger/0.1.2rc1/) is a prerelease with publication provenance. Pin this version or use `--pre` to opt into prereleases. RefLedger has no third-party runtime dependencies.
+
+**Alternatively, install the GitHub release wheel offline** in a virtual environment. Download [refledger-0.1.2rc1-py3-none-any.whl](https://github.com/Rk99599/RefLedger/releases/download/v0.1.2rc1/refledger-0.1.2rc1-py3-none-any.whl) and [SHA256SUMS](https://github.com/Rk99599/RefLedger/releases/download/v0.1.2rc1/SHA256SUMS) to the same directory. Verify the wheel before installing:
+
+```sh
+python -c "import hashlib; print(hashlib.sha256(open('refledger-0.1.2rc1-py3-none-any.whl','rb').read()).hexdigest())"
 ```
 
 Compare the output with the wheel entry in SHA256SUMS. If it differs, do not install. Checksums help detect corruption; they are not independent signatures.
 
 ```sh
-python -m pip install --no-index --no-deps ./refledger-0.1.1-py3-none-any.whl
+python -m pip install --no-index --no-deps ./refledger-0.1.2rc1-py3-none-any.whl
 refledger --version
 ```
 
-Expected version: `0.1.1`. No PyPI publication is implied and no runtime dependencies are downloaded.
+Expected version: `0.1.2rc1`. No runtime dependencies are downloaded by the offline command. Verify each distribution against checksums from the same publication channel; independently built archives may have different hashes even when their contents match.
 
 **Alternatively, from a source checkout:**
 
@@ -79,7 +88,7 @@ The [v1 scan snapshot JSON Schema](src/refledger/schemas/snapshot-v1.schema.json
 
 The schema describes fields, types, scope-specific ref prefixes, and object ID length/format. RefLedger's snapshot reader remains authoritative for cross-field totals, inclusive size thresholds, unique OIDs, duplicate JSON keys, and strict integer representation (JSON Schema may accept numbers like 1.0). Schema validation alone does not establish authenticity or repository integrity. The schema describes **scan** snapshots, not compare reports.
 
-### Validate a saved snapshot (development version 0.1.2rc1)
+### Validate a saved snapshot (introduced in 0.1.2rc1)
 
 A separate validation command can check saved JSON in a downstream audit pipeline without accessing any repository:
 
@@ -87,7 +96,7 @@ A separate validation command can check saved JSON in a downstream audit pipelin
 refledger validate source.json
 ```
 
-Exit 0 returns a small JSON confirmation (`{"schema": 1, "valid": true}`); exit 2 indicates an invalid, unreadable, or unsupported snapshot and emits a diagnostic to stderr. Validation checks the existing snapshot reader's structural and semantic constraints, not provenance, cryptographic integrity, policy compliance, or migration success. A snapshot containing oversized blobs can still be valid. This command is available in the 0.1.2rc1 development version, not in v0.1.1.
+Exit 0 returns a small JSON confirmation (`{"schema": 1, "valid": true}`); exit 2 indicates an invalid, unreadable, or unsupported snapshot and emits a diagnostic to stderr. Validation checks the existing snapshot reader's structural and semantic constraints, not provenance, cryptographic integrity, policy compliance, or migration success. A snapshot containing oversized blobs can still be valid. This command is available in the 0.1.2rc1 prerelease, not in v0.1.1.
 
 ### Compare output
 
@@ -141,7 +150,7 @@ refledger scan source --limit-bytes 4
 
 Expected: exit 1 and one flagged six-byte blob. Run this command separately from the comparison; it uses a different size policy. All demo data stays in the temporary directory.
 
-For an additional end-to-end example of a removed historical blob and a missing target ref, see the [migration demo](docs/MIGRATION-DEMO.md) (development candidate 0.1.2rc1).
+For an additional end-to-end example of a removed historical blob and a missing target ref, see the [migration demo](docs/MIGRATION-DEMO.md) (available in 0.1.2rc1).
 
 ## Feedback and contributions
 
